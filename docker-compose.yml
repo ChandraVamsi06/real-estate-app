@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3006:3006"
+    environment:
+      # Pass the required mock token into the frontend
+      - VITE_MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}
+      
+  puppeteer-integration-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    depends_on:
+      - app
+    environment:
+      # Tell Puppeteer where to find the running app
+      - APP_URL=http://app:3006
+    volumes:
+      # Mount a volume to extract the test results back to your host machine
+      - ./test-results:/app/test-results
+    command: npm run test:integration
